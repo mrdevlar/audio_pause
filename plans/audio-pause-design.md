@@ -51,7 +51,7 @@ python main.py -i <input_file> -o <output_file> [options]
 | Argument | Flag | Type | Required | Default | Description |
 |----------|------|------|----------|---------|-------------|
 | Input file | `-i` / `--input` | string | Yes | — | Path to input audio file |
-| Output file | `-o` / `--output` | string | No | `<input>_extended.<ext>` | Path for output audio file (preserves original extension) |
+| Output file | `-o` / `--output` | string | No | `<input>_pauses.<ext>` | Path for output audio file (preserves original extension) |
 | Multiplier | `-m` / `--multiplier` | float | No | `5.0` | Factor to scale silence duration |
 | Threshold | `-t` / `--threshold` | float | No | `-40.0` dB | Decibel level below which samples are considered silent |
 | Min silence | `-s` / `min-silence-duration` | float | No | `750` ms | Minimum silence segment duration to detect |

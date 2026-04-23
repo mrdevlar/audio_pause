@@ -2,6 +2,13 @@
 
 A command-line Python tool that analyzes audio files, detects silence regions, and extends them by a user-specified multiplier factor.
 
+### "Author's Note"
+This program was made as a test of "vibe coding" a simple command line app that I found for studying Dutch language dialogs. 
+
+It was made using Qwen3.6-35B-A3B and Roo Code. 
+
+It does the task I need it for, yet, you may notice the disturbing lack of guardrails or tests here. So Caveat Emptor if you decide to use it. 
+
 ## Features
 
 - **Multi-format support**: WAV, MP3, OGG, and FLAC audio files
@@ -65,7 +72,7 @@ This will increase all silence durations by 5× the original duration.
 | Option | Description | Default |
 |--------|-------------|---------|
 | `-i`, `--input` | Input audio file path (required) | — |
-| `-o`, `--output` | Output audio file path | `<input>_extended.<ext>` |
+| `-o`, `--output` | Output audio file path | `<input>_pauses.<ext>` |
 | `-m`, `--multiplier` | Silence duration multiplier | `5.0` |
 | `-t`, `--threshold` | Silence threshold in dBFS | `-40.0` |
 | `-s`, `--min-silence-duration` | Minimum silence duration in ms | `750` |

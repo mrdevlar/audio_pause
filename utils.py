@@ -53,8 +53,8 @@ def generate_default_output(input_path: str) -> str:
     """
     Generate a default output filename based on the input filename.
 
-    The output file will have '_extended' inserted before the extension.
-    Example: 'recording.mp3' -> 'recording_extended.mp3'
+    The output file will have '_pauses' inserted before the extension.
+    Example: 'recording.mp3' -> 'recording_pauses.mp3'
 
     Args:
         input_path: Path to the input audio file.
@@ -63,7 +63,7 @@ def generate_default_output(input_path: str) -> str:
         Default output file path string.
     """
     path = Path(input_path)
-    output_name = f"{path.stem}_extended{path.suffix}"
+    output_name = f"{path.stem}_pauses{path.suffix}"
     return str(path.with_name(output_name))
 
 
