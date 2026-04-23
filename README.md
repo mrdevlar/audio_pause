@@ -1,0 +1,172 @@
+# Audio Pause Extension Tool
+
+A command-line Python tool that analyzes audio files, detects silence regions, and extends them by a user-specified multiplier factor.
+
+## Features
+
+- **Multi-format support**: WAV, MP3, OGG, and FLAC audio files
+- **Silence scaling**: Extends detected silence by a configurable multiplier
+- **Configurable detection**: Adjustable silence threshold and minimum duration
+- **Detailed reporting**: Shows silence statistics before and after processing
+- **Command-line interface**: Easy integration into scripts and workflows
+
+## Installation
+
+### Prerequisites
+
+1. **Python 3.7+** must be installed
+2. **ffmpeg** must be installed for MP3, OGG, and FLAC support
+
+#### Installing ffmpeg
+
+**Windows:**
+```powershell
+# Using Chocolatey
+choco install ffmpeg
+
+# Or download from https://ffmpeg.org/download.html and add to PATH
+```
+
+**macOS:**
+```bash
+brew install ffmpeg
+```
+
+**Linux:**
+```bash
+# Debian/Ubuntu
+sudo apt-get install ffmpeg
+
+# Fedora
+sudo dnf install ffmpeg
+
+# Arch
+sudo pacman -S ffmpeg
+```
+
+### Install Python Dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+## Usage
+
+### Basic Usage
+
+```bash
+python main.py -i input_audio.mp3 -o output_audio.mp3
+```
+
+This will double the duration of all silence regions in the input file.
+
+### Command-Line Options
+
+| Option | Description | Default |
+|--------|-------------|---------|
+| `-i`, `--input` | Input audio file path (required) | — |
+| `-o`, `--output` | Output audio file path | `<input>_extended.<ext>` |
+| `-m`, `--multiplier` | Silence duration multiplier | `2.0` |
+| `-t`, `--threshold` | Silence threshold in dBFS | `-40.0` |
+| `-s`, `--min-silence-duration` | Minimum silence duration in ms | `1000` |
+
+### Examples
+
+#### Double silence duration
+```bash
+python main.py -i recording.mp3 -o extended.mp3
+```
+
+#### Triple silence with custom threshold
+```bash
+python main.py -i podcast.ogg -o podcast_long.ogg -m 3.0 -t -35.0
+```
+
+#### Use shorter minimum silence duration
+```bash
+python main.py -i speech.flac -o speech_extended.wav -m 2.0 -s 500
+```
+
+#### Use default output filename
+```bash
+python main.py -i audio.wav -m 1.5
+```
+
+## How It Works
+
+1. **Load**: The input audio file is loaded into memory using `pydub`
+2. **Detect**: Silence regions are identified based on the configured threshold and minimum duration
+3. **Extend**: Each detected silence region is replaced with silence of the new duration (original × multiplier)
+4. **Save**: The modified audio is saved to the output file
+
+## Silence Detection
+
+Silence is detected using the following criteria:
+
+- **Threshold (dBFS)**: Audio samples below this decibel level are considered silent. Lower values (e.g., -50 dB) require quieter audio to be silent, while higher values (e.g., -30 dB) will detect more segments as silence.
+
+- **Minimum Duration (ms)**: Only silence regions lasting at least this many milliseconds are detected. This prevents short pauses between words from being treated as silence.
+
+## Output Report
+
+After processing, the tool displays a detailed report:
+
+```
+==================================================
+=== Audio Pause Extension Report ===
+==================================================
+  Input file:     recording.mp3
+  Output file:    extended.mp3
+  Input duration:  05:30
+  Output duration: 07:45
+  Silence multiplier: 2.0x
+--------------------------------------------------
+  Silence Analysis:
+    Original silence duration:  01:30
+    Extended silence duration:  03:00
+    Silence increase:           01:30
+==================================================
+  Processing complete!
+==================================================
+```
+
+## Project Structure
+
+```
+audio_pause/
+├── main.py                 # Main entry point
+├── cli.py                  # Command-line interface
+├── silence_detector.py     # Silence detection logic
+├── audio_processor.py      # Audio manipulation logic
+├── utils.py                # Helper utilities
+├── __init__.py             # Package initialization
+├── requirements.txt        # Python dependencies
+└── README.md               # This file
+```
+
+## Requirements
+
+| Package | Version | Purpose |
+|---------|---------|---------|
+| pydub | >= 0.25.1 | Audio processing |
+
+## Troubleshooting
+
+### "ffmpeg not found" Error
+
+This error occurs when ffmpeg is not installed or not in PATH. Install ffmpeg following the instructions in the Prerequisites section above.
+
+### No Silence Detected
+
+Try adjusting the detection parameters:
+- Lower the threshold (e.g., `-t -50.0`) to detect quieter silence
+- Lower the minimum silence duration (e.g., `-s 500`) to detect shorter pauses
+
+### Output File Quality
+
+- WAV format is lossless and recommended for editing
+- MP3/OGG are lossy - consider converting to WAV before editing, then back to compressed format after
+
+## License
+
+MIT License
