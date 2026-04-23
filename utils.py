@@ -205,3 +205,55 @@ def check_directory_writable(directory: str) -> tuple[bool, str]:
         return True, ""
     except PermissionError:
         return False, f"Directory not writable (permission denied): {directory}"
+
+
+def get_audio_files(folder_path: str) -> list[str]:
+    """
+    Get a sorted list of supported audio files in the given directory.
+
+    Only scans top-level (no recursion).
+    Returns list of full file paths sorted alphabetically.
+
+    Args:
+        folder_path: Path to the directory to scan.
+
+    Returns:
+        List of absolute file paths to audio files.
+    """
+    folder = Path(folder_path)
+    audio_files = []
+
+    for file_path in folder.iterdir():
+        if file_path.is_file() and file_path.suffix.lower() in SUPPORTED_EXTENSIONS:
+            audio_files.append(str(file_path))
+
+    return sorted(audio_files)
+
+
+def validate_folder(folder_path: str) -> tuple[bool, str]:
+    """
+    Validate that the folder exists and contains supported audio files.
+
+    Args:
+        folder_path: Path to the folder to validate.
+
+    Returns:
+        Tuple of (is_valid, error_message).
+    """
+    path = Path(folder_path)
+
+    if not path.exists():
+        return False, f"Folder not found: {folder_path}"
+
+    if not path.is_dir():
+        return False, f"Not a folder: {folder_path}"
+
+    audio_files = get_audio_files(str(path))
+    if not audio_files:
+        supported = ", ".join(SUPPORTED_EXTENSIONS.keys())
+        return False, (
+            f"No supported audio files found in folder.\n"
+            f"Supported formats: {supported}"
+        )
+
+    return True, ""

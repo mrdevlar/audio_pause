@@ -14,6 +14,7 @@ It does the task I need it for, yet, you may notice the disturbing lack of guard
 - **Multi-format support**: WAV, MP3, OGG, and FLAC audio files
 - **Silence scaling**: Extends detected silence by a configurable multiplier
 - **Configurable detection**: Adjustable silence threshold and minimum duration
+- **Batch processing**: Process all audio files in a folder with the same parameters
 - **Detailed reporting**: Shows silence statistics before and after processing
 - **Command-line interface**: Easy integration into scripts and workflows
 
@@ -71,12 +72,15 @@ This will increase all silence durations by 5× the original duration.
 
 | Option | Description | Default |
 |--------|-------------|---------|
-| `-i`, `--input` | Input audio file path (required) | — |
-| `-o`, `--output` | Output audio file path | `<input>_pauses.<ext>` |
+| `-i`, `--input` | Input audio file path (or use `--folder`) | — |
+| `-f`, `--folder` | Folder containing audio files to process (mutually exclusive with `--input`) | — |
+| `-o`, `--output` | Output audio file path (ignored when using `--folder`) | `<input>_pauses.<ext>` |
 | `-m`, `--multiplier` | Silence duration multiplier | `5.0` |
 | `-t`, `--threshold` | Silence threshold in dBFS | `-40.0` |
 | `-s`, `--min-silence-duration` | Minimum silence duration in ms | `750` |
 | `-b`, `--overlap` | Overlap buffer in ms before silence to preserve trailing speech | `150.0` |
+
+> **Note:** `--input` and `--folder` are mutually exclusive. You must specify exactly one.
 
 ### Examples
 
@@ -98,6 +102,43 @@ python main.py -i speech.flac -o speech_extended.wav -m 2.0 -s 500
 #### Use default output filename
 ```bash
 python main.py -i audio.wav -m 1.5
+```
+
+#### Process all files in a folder
+```bash
+python main.py -f ./recordings -m 3.0 -t -35.0
+```
+
+This will process all `.wav`, `.mp3`, `.ogg`, and `.flac` files in the `./recordings` directory, applying the same parameters to each file. Output files will be saved in the same directory with `_pauses` appended before the extension (e.g., `recording.mp3` → `recording_pauses.mp3`).
+
+## Folder Processing
+
+When using `--folder`, the tool:
+
+1. Scans the specified directory for supported audio files (top-level only, no recursion)
+2. Processes each file with the same parameters
+3. Saves output files in the same directory with `_pauses` suffix
+4. Skips files that fail to process and continues with the rest
+5. Prints a batch summary at the end showing success/failure status for each file
+
+**Example output:**
+```
+==================================================
+=== Batch Processing Summary ===
+==================================================
+  Total files:  5
+  Successful:   4
+  Failed:       1
+--------------------------------------------------
+
+File Details:
+  [OK] ./recordings/audio1.wav -> ./recordings/audio1_pauses.wav
+  [OK] ./recordings/audio2.wav -> ./recordings/audio2_pauses.wav
+  [OK] ./recordings/audio3.mp3 -> ./recordings/audio3_pauses.mp3
+  [NO SILENCE] ./recordings/audio4.mp3 -> ./recordings/audio4_pauses.mp3
+  [FAIL] ./recordings/corrupted.ogg: Invalid or corrupted audio file
+
+==================================================
 ```
 
 ## How It Works

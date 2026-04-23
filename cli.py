@@ -47,17 +47,29 @@ Examples:
   # Use default output filename
   python main.py -i speech.wav -m 1.5
 
+  # Process all audio files in a folder
+  python main.py -f ./recordings -m 3.0 -t -35.0
+
 Note: ffmpeg must be installed for MP3, OGG, and FLAC support.
         """,
     )
 
-    # Required arguments
+    # Input arguments (mutually exclusive)
     parser.add_argument(
         "-i",
         "--input",
-        required=True,
+        required=False,
         dest="input_file",
+        default=None,
         help="Path to the input audio file (WAV, MP3, OGG, FLAC)",
+    )
+
+    parser.add_argument(
+        "-f",
+        "--folder",
+        dest="folder",
+        default=None,
+        help="Path to a folder containing audio files to process (mutually exclusive with --input)",
     )
 
     # Optional arguments
@@ -109,6 +121,10 @@ Note: ffmpeg must be installed for MP3, OGG, and FLAC support.
     # Validate arguments
     _validate_arguments(parsed)
 
+    # Validate folder-specific settings
+    if parsed.folder:
+        _validate_folder(parsed)
+
     return parsed
 
 
@@ -122,22 +138,32 @@ def _validate_arguments(args: argparse.Namespace) -> None:
     Raises:
         SystemExit: If validation fails.
     """
-    # Validate input file
-    is_valid, error_msg = validate_input_file(args.input_file)
-    if not is_valid:
-        print(f"Error: {error_msg}", file=sys.stderr)
+    # Check mutual exclusivity of --input and --folder
+    if args.input_file and args.folder:
+        print("Error: Cannot specify both --input and --folder", file=sys.stderr)
         sys.exit(1)
 
-    # Set default output file
-    if args.output_file is None:
-        args.output_file = generate_default_output(args.input_file)
-
-    # Validate output directory is writable
-    output_dir = str(Path(args.output_file).parent) or "."
-    is_writable, error_msg = check_directory_writable(output_dir)
-    if not is_writable:
-        print(f"Error: {error_msg}", file=sys.stderr)
+    if not args.input_file and not args.folder:
+        print("Error: Must specify either --input or --folder", file=sys.stderr)
         sys.exit(1)
+
+    # Validate input file (only in single file mode)
+    if args.input_file:
+        is_valid, error_msg = validate_input_file(args.input_file)
+        if not is_valid:
+            print(f"Error: {error_msg}", file=sys.stderr)
+            sys.exit(1)
+
+        # Set default output file
+        if args.output_file is None:
+            args.output_file = generate_default_output(args.input_file)
+
+        # Validate output directory is writable
+        output_dir = str(Path(args.output_file).parent) or "."
+        is_writable, error_msg = check_directory_writable(output_dir)
+        if not is_writable:
+            print(f"Error: {error_msg}", file=sys.stderr)
+            sys.exit(1)
 
     # Validate multiplier
     if args.multiplier <= 0:
@@ -152,4 +178,22 @@ def _validate_arguments(args: argparse.Namespace) -> None:
     # Validate minimum silence duration
     if args.min_silence_duration <= 0:
         print("Error: Minimum silence duration must be greater than 0", file=sys.stderr)
+        sys.exit(1)
+
+
+def _validate_folder(args: argparse.Namespace) -> None:
+    """
+    Validate the folder argument.
+
+    Args:
+        args: Parsed arguments namespace.
+
+    Raises:
+        SystemExit: If validation fails.
+    """
+    from utils import validate_folder
+
+    is_valid, error_msg = validate_folder(args.folder)
+    if not is_valid:
+        print(f"Error: {error_msg}", file=sys.stderr)
         sys.exit(1)
