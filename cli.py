@@ -73,8 +73,8 @@ Note: ffmpeg must be installed for MP3, OGG, and FLAC support.
         "-m",
         "--multiplier",
         type=float,
-        default=2.0,
-        help="Multiplier to scale silence duration (default: 2.0)",
+        default=5.0,
+        help="Multiplier to scale silence duration (default: 5.0)",
     )
 
     parser.add_argument(
@@ -90,18 +90,18 @@ Note: ffmpeg must be installed for MP3, OGG, and FLAC support.
         "-s",
         "--min-silence-duration",
         type=float,
-        default=1000.0,
+        default=750.0,
         dest="min_silence_duration",
-        help="Minimum silence duration in milliseconds (default: 1000)",
+        help="Minimum silence duration in milliseconds (default: 750)",
     )
 
     parser.add_argument(
         "-b",
         "--overlap",
         type=float,
-        default=100.0,
+        default=150.0,
         dest="overlap_ms",
-        help="Overlap buffer in ms before silence to preserve trailing speech (default: 100.0)",
+        help="Overlap buffer in ms before silence to preserve trailing speech (default: 150.0)",
     )
 
     parsed = parser.parse_args(args)

@@ -58,7 +58,7 @@ pip install -r requirements.txt
 python main.py -i input_audio.mp3 -o output_audio.mp3
 ```
 
-This will double the duration of all silence regions in the input file.
+This will increase all silence durations by 5× the original duration.
 
 ### Command-Line Options
 
@@ -66,9 +66,10 @@ This will double the duration of all silence regions in the input file.
 |--------|-------------|---------|
 | `-i`, `--input` | Input audio file path (required) | — |
 | `-o`, `--output` | Output audio file path | `<input>_extended.<ext>` |
-| `-m`, `--multiplier` | Silence duration multiplier | `2.0` |
+| `-m`, `--multiplier` | Silence duration multiplier | `5.0` |
 | `-t`, `--threshold` | Silence threshold in dBFS | `-40.0` |
-| `-s`, `--min-silence-duration` | Minimum silence duration in ms | `1000` |
+| `-s`, `--min-silence-duration` | Minimum silence duration in ms | `750` |
+| `-b`, `--overlap` | Overlap buffer in ms before silence to preserve trailing speech | `150.0` |
 
 ### Examples
 
@@ -118,13 +119,13 @@ After processing, the tool displays a detailed report:
   Input file:     recording.mp3
   Output file:    extended.mp3
   Input duration:  05:30
-  Output duration: 07:45
-  Silence multiplier: 2.0x
+  Output duration: 10:45
+  Silence multiplier: 5.0x
 --------------------------------------------------
   Silence Analysis:
     Original silence duration:  01:30
-    Extended silence duration:  03:00
-    Silence increase:           01:30
+    Extended silence duration:  07:30
+    Silence increase:           06:00
 ==================================================
   Processing complete!
 ==================================================

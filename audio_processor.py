@@ -91,7 +91,7 @@ def extend_silence(
     audio_segment: AudioSegment,
     silence_ranges: List[Tuple[float, float]],
     multiplier: float,
-    overlap_ms: float = 100.0,
+    overlap_ms: float = 150.0,
 ) -> AudioSegment:
     """
     Extend silence regions in an audio segment by a multiplier factor.
@@ -112,7 +112,7 @@ def extend_silence(
         silence_ranges: List of (start_ms, end_ms) tuples for silence regions.
         multiplier: Factor to scale each silence duration.
         overlap_ms: Extra milliseconds to include before each silence boundary
-            to preserve trailing speech that may fade into silence (default: 100.0).
+            to preserve trailing speech that may fade into silence (default: 150.0).
 
     Returns:
         New AudioSegment with extended silence regions.

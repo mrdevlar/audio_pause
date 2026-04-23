@@ -51,10 +51,11 @@ python main.py -i <input_file> -o <output_file> [options]
 | Argument | Flag | Type | Required | Default | Description |
 |----------|------|------|----------|---------|-------------|
 | Input file | `-i` / `--input` | string | Yes | — | Path to input audio file |
-| Output file | `-o` / `--output` | string | No | `<input>_extended.wav` | Path for output audio file |
-| Multiplier | `-m` / `--multiplier` | float | No | `2.0` | Factor to scale silence duration |
+| Output file | `-o` / `--output` | string | No | `<input>_extended.<ext>` | Path for output audio file (preserves original extension) |
+| Multiplier | `-m` / `--multiplier` | float | No | `5.0` | Factor to scale silence duration |
 | Threshold | `-t` / `--threshold` | float | No | `-40.0` dB | Decibel level below which samples are considered silent |
-| Min silence | `-s` / `min-silence-duration` | float | No | `1000` ms | Minimum silence segment duration to detect |
+| Min silence | `-s` / `min-silence-duration` | float | No | `750` ms | Minimum silence segment duration to detect |
+| Overlap | `-b` / `--overlap` | float | No | `150.0` ms | Overlap buffer in ms before silence to preserve trailing speech |
 
 #### Validation Rules
 
@@ -111,8 +112,8 @@ Handles audio loading, manipulation, and saving.
    - Append non-silence portion from previous end to current start
    - Calculate original silence duration: `end_ms - start_ms`
    - Calculate new silence duration: `original_duration * multiplier`
-   - Generate silence of new duration using `pydub:silence.make_silent()`
-   - Append silence
+    - Generate silence of new duration using `AudioSegment.silent(duration=..., frame_rate=...)`
+    - Append silence
 3. Append remaining audio after last silence range
 4. Handle edge case: silence at beginning or end
 
@@ -238,16 +239,20 @@ pydub>=0.25.1
 After processing, the tool will display:
 
 ```
+==================================================
 === Audio Pause Extension Report ===
-Input file:    recording.mp3
-Output file:   extended.mp3
-Input duration:  00:05:30.000
-Output duration: 00:07:45.500
-Silence multiplier: 2.0x
-
-Silence Analysis:
-  Total silence regions found: 15
-  Original silence duration:  00:01:30.000
-  Extended silence duration:  00:03:00.000
-  Silence increase:           00:01:30.000
+==================================================
+  Input file:     recording.mp3
+  Output file:    extended.mp3
+  Input duration:  05:30
+  Output duration: 07:45
+  Silence multiplier: 5.0x
+--------------------------------------------------
+  Silence Analysis:
+    Original silence duration:  01:30
+    Extended silence duration:  07:30
+    Silence increase:           06:00
+==================================================
+  Processing complete!
+==================================================
 ```
